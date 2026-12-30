@@ -1,501 +1,278 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rene 专属AI管家</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --gold-primary: #d4af37;
-            --gold-light: #f0d890;
-            --gold-border: rgba(212, 175, 55, 0.25);
-            --royal-black: #020205;
-            --royal-dark: #0a0a12;
-            --royal-gray: #16161f;
-            --platinum: #e5e7eb;
-            --glass-bg: rgba(10, 10, 18, 0.9);
-        }
-
-        body {
-            font-family: "Noto Sans SC", "Montserrat", sans-serif;
-            background-color: var(--royal-black);
-            background-image: 
-                radial-gradient(ellipse at 15% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
-                radial-gradient(ellipse at 85% 80%, rgba(158, 126, 34, 0.06) 0%, transparent 45%);
-            color: var(--platinum);
-            min-height: 100vh;
-            padding: 30px 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            line-height: 1.6;
-            animation: pageFade 0.8s ease-out forwards;
-        }
-
-        @keyframes pageFade {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes msgPop {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* 标题样式 */
-        h3 {
-            font-size: 26px;
-            font-weight: 500;
-            color: var(--gold-primary);
-            letter-spacing: 4px;
-            margin-bottom: 24px;
-            text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
-        }
-
-        /* 模式按钮区域 */
-        .mode-box {
-            width: 100%;
-            max-width: 520px;
-            margin-bottom: 18px;
-        }
-        .fixed-mode {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        /* 功能按钮栏 */
-        .func-bar, .quick-word {
-            margin-bottom: 18px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        /* 聊天窗口 */
-        #chat {
-            width: 100%;
-            max-width: 520px;
-            height: 420px;
-            background: var(--royal-dark);
-            border: 1px solid var(--gold-border);
-            border-radius: 24px;
-            padding: 22px;
-            overflow-y: auto;
-            margin-bottom: 12px;
-            font-size: 15px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.03);
-        }
-
-        /* 滚动条美化 */
-        #chat::-webkit-scrollbar {
-            width: 6px;
-        }
-        #chat::-webkit-scrollbar-thumb {
-            background: var(--gold-border);
-            border-radius: 3px;
-        }
-        #chat::-webkit-scrollbar-track {
-            background: var(--royal-black);
-        }
-
-        /* 聊天气泡 */
-        .msg-ai {
-            background: var(--royal-gray);
-            border: 1px solid rgba(229, 231, 235, 0.15);
-            color: var(--platinum);
-            padding: 12px 18px;
-            border-radius: 16px 16px 16px 6px;
-            max-width: 85%;
-            margin: 10px 0;
-            text-align: left;
-            word-wrap: break-word;
-            cursor: pointer;
-            animation: msgPop 0.3s ease;
-        }
-        .msg-user {
-            background: linear-gradient(135deg, #221f18, #3a3428);
-            border: 1px solid var(--gold-border);
-            color: var(--gold-light);
-            padding: 12px 18px;
-            border-radius: 16px 16px 6px 16px;
-            max-width: 85%;
-            margin: 10px 0 10px auto;
-            text-align: left;
-            word-wrap: break-word;
-            animation: msgPop 0.3s ease;
-        }
-
-        .msg-time {
-            font-size: 11px;
-            opacity: 0.5;
-            margin-top: 6px;
-            display: block;
-        }
-        .loading {
-            color: rgba(229, 231, 235, 0.5);
-            margin: 10px 0;
-            padding-left: 10px;
-            animation: msgPop 0.3s ease;
-        }
-        .error-msg {
-            color: #f87171;
-            margin: 10px 0;
-            animation: msgPop 0.3s ease;
-        }
-
-        /* 字数统计 */
-        .count-text {
-            width: 100%;
-            max-width: 520px;
-            text-align: right;
-            font-size: 12px;
-            opacity: 0.6;
-            margin-bottom: 10px;
-            letter-spacing: 1px;
-        }
-
-        /* 输入框 */
-        #userInput {
-            width: 100%;
-            max-width: 520px;
-            padding: 16px 22px;
-            border-radius: 30px;
-            border: 1px solid var(--gold-border);
-            background: var(--royal-dark);
-            color: var(--platinum);
-            margin-bottom: 10px;
-            font-size: 15px;
-            outline: none;
-            transition: all 0.4s ease;
-        }
-        #userInput:focus {
-            border-color: var(--gold-primary);
-            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
-        }
-        #userInput:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        /* 全局按钮样式 高端鎏金风 */
-        button {
-            padding: 11px 20px;
-            font-size: 14px;
-            border-radius: 30px;
-            border: 1px solid var(--gold-border);
-            background: var(--glass-bg);
-            color: var(--platinum);
-            cursor: pointer;
-            font-weight: 400;
-            letter-spacing: 1px;
-            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
-            backdrop-filter: blur(8px);
-        }
-        button:hover:not(:disabled) {
-            border-color: var(--gold-primary);
-            color: var(--gold-light);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.1);
-        }
-        button:active:not(:disabled) {
-            transform: translateY(1px);
-        }
-        button:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        /* 选中状态按钮高亮 */
-        .active-btn {
-            background: linear-gradient(135deg, #221f18, #3a3428) !important;
-            border-color: var(--gold-primary) !important;
-            color: var(--gold-light) !important;
-        }
-
-        /* 返回链接 */
-        a {
-            margin-top: 24px;
-            color: rgba(229, 231, 235, 0.6);
-            text-decoration: none;
-            font-size: 15px;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
-        }
-        a:hover {
-            color: var(--gold-primary);
-        }
-
-        /* 复制提示 */
-        .copy-tip {
-            position: fixed;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--royal-gray);
-            border: 1px solid var(--gold-border);
-            color: var(--platinum);
-            padding: 8px 20px;
-            border-radius: 24px;
-            font-size: 14px;
-            display: none;
-            z-index: 999;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rene 专属AI管家</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold-primary:#d4af37;--gold-light:#f0d890;--gold-border:rgba(212,175,55,.25);--royal-black:#020205;--royal-dark:#0a0a12;--royal-gray:#16161f;--platinum:#e5e7eb;--glass-bg:rgba(10,10,18,.9)}
+body{font-family:"Noto Sans SC","Montserrat",sans-serif;background-color:var(--royal-black);background-image:radial-gradient(ellipse at 15% 20%,rgba(212,175,55,.08) 0,transparent 40%),radial-gradient(ellipse at 85% 80%,rgba(158,126,34,.06) 0,transparent 45%);color:var(--platinum);min-height:100vh;padding:30px 15px;display:flex;flex-direction:column;align-items:center;line-height:1.6;animation:pageFade .8s ease-out forwards}
+@keyframes pageFade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes msgPop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+h3{font-size:26px;font-weight:500;color:var(--gold-primary);letter-spacing:4px;margin-bottom:24px;text-shadow:0 0 20px rgba(212,175,55,.2)}
+.mode-box{width:100%;max-width:520px;margin-bottom:18px}
+.fixed-mode,.func-bar,.quick-word{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.func-bar,.quick-word{margin-bottom:18px;gap:10px}
+#chat{width:100%;max-width:520px;height:420px;background:var(--royal-dark);border:1px solid var(--gold-border);border-radius:24px;padding:22px;overflow-y:auto;margin-bottom:12px;font-size:15px;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.03)}
+#chat::-webkit-scrollbar{width:6px}#chat::-webkit-scrollbar-thumb{background:var(--gold-border);border-radius:3px}#chat::-webkit-scrollbar-track{background:var(--royal-black)}
+.msg-ai{background:var(--royal-gray);border:1px solid rgba(229,231,235,.15);color:var(--platinum);padding:12px 18px;border-radius:16px 16px 16px 6px;max-width:85%;margin:10px 0;word-wrap:break-word;cursor:pointer;animation:msgPop .3s ease;white-space:pre-wrap}
+.msg-user{background:linear-gradient(135deg,#221f18,#3a3428);border:1px solid var(--gold-border);color:var(--gold-light);padding:12px 18px;border-radius:16px 16px 6px 16px;max-width:85%;margin:10px 0 10px auto;word-wrap:break-word;animation:msgPop .3s ease;white-space:pre-wrap}
+.msg-time{font-size:11px;opacity:.5;margin-top:6px;display:block}
+.loading{color:rgba(229,231,235,.5);margin:10px 0;padding-left:10px;animation:msgPop .3s ease}
+.error-msg{color:#f87171;margin:10px 0;animation:msgPop .3s ease}
+.count-text{width:100%;max-width:520px;text-align:right;font-size:12px;opacity:.6;margin-bottom:10px;letter-spacing:1px}
+#userInput{width:100%;max-width:520px;padding:16px 22px;border-radius:30px;border:1px solid var(--gold-border);background:var(--royal-dark);color:var(--platinum);margin-bottom:10px;font-size:15px;outline:none;transition:all .4s ease}
+#userInput:focus{border-color:var(--gold-primary);box-shadow:0 0 0 4px rgba(212,175,55,.1)}
+#userInput:disabled{opacity:.5;cursor:not-allowed}
+button{padding:11px 20px;font-size:14px;border-radius:30px;border:1px solid var(--gold-border);background:var(--glass-bg);color:var(--platinum);cursor:pointer;font-weight:400;letter-spacing:1px;transition:all .4s cubic-bezier(.19,1,.22,1);backdrop-filter:blur(8px)}
+button:hover:not(:disabled){border-color:var(--gold-primary);color:var(--gold-light);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 15px rgba(212,175,55,.1)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.active-btn{background:linear-gradient(135deg,#221f18,#3a3428)!important;border-color:var(--gold-primary)!important;color:var(--gold-light)!important}
+a{margin-top:24px;color:rgba(229,231,235,.6);text-decoration:none;font-size:15px;letter-spacing:1px;transition:all .3s ease}
+a:hover{color:var(--gold-primary)}
+.copy-tip{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--royal-gray);border:1px solid var(--gold-border);color:var(--platinum);padding:8px 20px;border-radius:24px;font-size:14px;display:none;z-index:999}
+#memoryPanel{width:100%;max-width:520px;background:var(--royal-dark);border:1px solid var(--gold-border);border-radius:24px;padding:18px 22px;margin-bottom:18px;display:none;font-size:14px}
+#memoryPanel h4{color:var(--gold-primary);letter-spacing:2px;margin-bottom:10px}
+.mem-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(229,231,235,.08)}
+.mem-row button{padding:5px 12px;font-size:12px;flex-shrink:0}
+</style>
 </head>
 <body>
-    <h3>專屬 AI 管家</h3>
+<h3>專屬 AI 管家</h3>
 
-    <div class="mode-box">
-        <div class="fixed-mode" id="fixedMode">
-            <button onclick="setMode('hamburger')" id="hamburger-btn">漢堡模式(高冷</button>
-            <button onclick="setMode('fries')" id="fries-btn">薯條模式(安慰</button>
-            <button onclick="setMode('cone')" id="cone-btn">甜筒模式(正常聊天</button>
-        </div>
-    </div>
+<div class="mode-box"><div class="fixed-mode">
+  <button data-mode="hamburger">漢堡模式(高冷</button>
+  <button data-mode="fries">薯條模式(安慰</button>
+  <button data-mode="cone">甜筒模式(正常聊天</button>
+</div></div>
 
-    <div class="func-bar">
-        <button onclick="clearChat()">清空對話</button>
-        <button onclick="toggleVoice()">語音朗讀：開</button>
-    </div>
+<div class="func-bar">
+  <button id="clearChatBtn">清空對話</button>
+  <button id="voiceBtn">語音朗讀：開</button>
+  <button id="memoryBtn" style="display:none">我的記憶</button>
+  <button id="clearMemoryBtn">清空記憶</button>
+</div>
 
-    <div class="quick-word">
-        <button onclick="fillWord('你好')">你好</button>
-        <button onclick="fillWord('謝謝')">謝謝</button>
-        <button onclick="fillWord('再見')">再見</button>
-    </div>
+<div class="quick-word">
+  <button data-word="你好">你好</button>
+  <button data-word="謝謝">謝謝</button>
+  <button data-word="再見">再見</button>
+</div>
 
-    <div id="chat"></div>
+<div id="memoryPanel"><h4>我的記憶</h4><div id="memoryList"></div></div>
+<div id="chat"></div>
+<div class="count-text" id="countText">0 / 200</div>
+<input type="text" id="userInput" placeholder="輸入消息，回車發送">
+<div class="func-bar"><button id="sendBtn">發送</button></div>
+<a href="index.html">⬅️ 返回會員專區</a>
+<div class="copy-tip" id="copyTip">複製成功</div>
 
-    <div class="count-text" id="countText">0 / 200</div>
+<script>
+"use strict";
+// 部署新 Worker 后，把这里换成你的 Worker 地址（不要带路径）
+const WORKER_BASE = "https://lively-darkness-2561.bmk4byvf9b.workers.dev";
+const MAX_INPUT_LENGTH = 200, MAX_HISTORY = 12, TYPE_SPEED = 40;
+const chatBox = document.getElementById("chat");
+const inputField = document.getElementById("userInput");
+const copyTip = document.getElementById("copyTip");
+const sendBtn = document.getElementById("sendBtn");
+const countText = document.getElementById("countText");
 
-    <input type="text" id="userInput" placeholder="輸入消息，回車發送"
-           onkeydown="if(event.keyCode===13) getReply()" oninput="calcLength()">
+// user_id：首次生成 UUID 存 localStorage，之后固定不变。
+// 以后接会员登录时，把 getUserId() 改成返回会员 ID 即可，记忆自动按会员分开。
+function getUserId() {
+  let id = localStorage.getItem("aiUserId");
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID()
+      : "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+    localStorage.setItem("aiUserId", id);
+  }
+  return id;
+}
+const userId = getUserId();
 
-    <div class="func-bar">
-        <button onclick="getReply()" id="sendBtn">發送</button>
-    </div>
+let currentMode = "hamburger", chatHistory = [], voiceOpen = true;
+const WELCOME = { hamburger: "我是漢堡，想和我聊什麼", fries: "我是薯條，隨時陪伴您交流。", cone: "我是甜筒，很高興與您相識😊" };
 
-    <a href="index.html">⬅️ 返回會員專區</a>
+const getTimeStr = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 
-    <div class="copy-tip" id="copyTip">複製成功</div>
+// 所有消息都用 textContent 建 DOM，永不把用户/AI 文本拼进 innerHTML（防 XSS）
+function addBubble(role, text, time) {
+  const box = document.createElement("div");
+  box.className = role === "user" ? "msg-user" : "msg-ai";
+  const body = document.createElement("span");
+  body.textContent = text;
+  box.appendChild(body);
+  if (time) {
+    const t = document.createElement("span");
+    t.className = "msg-time"; t.textContent = time;
+    box.appendChild(t);
+  }
+  if (role !== "user") box.addEventListener("click", () => copyMsg(text));
+  chatBox.appendChild(box);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return body;
+}
+function addError(text) {
+  const el = document.createElement("div");
+  el.className = "error-msg"; el.textContent = text;
+  chatBox.appendChild(el); chatBox.scrollTop = chatBox.scrollHeight;
+}
+function renderHistory() {
+  chatBox.replaceChildren();
+  chatHistory.forEach(m => addBubble(m.role, m.content, m.time));
+}
+function saveHistory() { localStorage.setItem("chatHistory", JSON.stringify(chatHistory.slice(-MAX_HISTORY * 2))); }
 
-    <script>
-        let currentMode = 'hamburger';
-        let chatHistory = [];
-        let voiceOpen = true;
+function setMode(mode, announce = true) {
+  currentMode = mode;
+  localStorage.setItem("lastMode", mode);
+  document.querySelectorAll(".fixed-mode button").forEach(b =>
+    b.classList.toggle("active-btn", b.dataset.mode === mode));
+  // 切模式不清历史、不清长期记忆，只追加一句欢迎语（不进 chatHistory）
+  if (announce) addBubble("assistant", WELCOME[mode], getTimeStr());
+}
 
-        const MAX_INPUT_LENGTH = 200;
-        const MAX_HISTORY = 12;
-        const TYPE_SPEED = 40;
-        const chatBox = document.getElementById('chat');
-        const inputField = document.getElementById('userInput');
-        const copyTip = document.getElementById('copyTip');
-        const sendBtn = document.getElementById('sendBtn');
-        const countText = document.getElementById('countText');
-        const workerUrl = `https://lively-darkness-2561.bmk4byvf9b.workers.dev/?mode=`;
+function copyMsg(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    copyTip.style.display = "block";
+    setTimeout(() => copyTip.style.display = "none", 1200);
+  }).catch(() => alert("複製失敗"));
+  if (voiceOpen && window.speechSynthesis) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "zh-CN"; utter.rate = 1;
+    speechSynthesis.speak(utter);
+  }
+}
 
-        function getTimeStr() {
-            const d = new Date();
-            return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
-        }
+async function typeWriter(bodyEl, text) {
+  bodyEl.textContent = "";
+  for (const ch of text) {
+    bodyEl.textContent += ch;
+    chatBox.scrollTop = chatBox.scrollHeight;
+    await new Promise(r => setTimeout(r, TYPE_SPEED));
+  }
+}
 
-        window.addEventListener('load', () => {
-            const lastMode = localStorage.getItem("lastMode") || "hamburger";
-            const localHis = localStorage.getItem("chatHistory");
-            if (localHis) {
-                chatHistory = JSON.parse(localHis);
-                renderHistory();
-            }
-            setMode(lastMode);
-            window.addEventListener("online", checkNetwork);
-            window.addEventListener("offline", checkNetwork);
-            checkNetwork();
-        });
+async function getReply() {
+  if (!navigator.onLine) { alert("網絡離線，無法發送消息"); return; }
+  const input = inputField.value.trim();
+  if (!input) return;
+  if (input.length > MAX_INPUT_LENGTH) { alert("消息最大 " + MAX_INPUT_LENGTH + " 字"); return; }
+  sendBtn.disabled = true; inputField.disabled = true;
+  const nowTime = getTimeStr();
+  addBubble("user", input, nowTime);
+  const loading = document.createElement("div");
+  loading.className = "loading"; loading.textContent = "AI 思考中...";
+  chatBox.appendChild(loading);
+  inputField.value = ""; calcLength();
+  try {
+    const res = await fetch(WORKER_BASE + "/?mode=" + encodeURIComponent(currentMode==="cone"?"custom":currentMode), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: input, history: chatHistory.slice(-MAX_HISTORY), user_id: userId, mode: currentMode }),
+    });
+    const data = await res.json();
+    loading.remove();
+    if (data.reply) {
+      const body = addBubble("assistant", "", null);
+      await typeWriter(body, data.reply);
+      const t = document.createElement("span");
+      t.className = "msg-time"; t.textContent = nowTime;
+      body.parentElement.appendChild(t);
+      body.parentElement.addEventListener("click", () => copyMsg(data.reply));
+      chatHistory.push({ role: "user", content: input, time: nowTime });
+      chatHistory.push({ role: "assistant", content: data.reply, time: nowTime });
+      saveHistory();
+      document.title = "✨ 收到新回覆";
+      setTimeout(() => document.title = "Rene 專屬AI管家", 2000);
+    } else {
+      addError("錯誤：" + (data.error || "未知錯誤"));
+    }
+  } catch (e) {
+    loading.remove();
+    addError("連接接口失敗");
+  }
+  sendBtn.disabled = false; inputField.disabled = false; inputField.focus();
+}
 
-        function checkNetwork() {
-            if (!navigator.onLine) {
-                chatBox.innerHTML += `<div class="error-msg">⚠️ 網絡離線，暫無法使用</div>`;
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }
-        }
+// ---- 记忆面板 ----
+const memoryPanel = document.getElementById("memoryPanel");
+const memoryList = document.getElementById("memoryList");
+async function loadMemories() {
+  memoryList.replaceChildren();
+  const loading = document.createElement("div"); loading.textContent = "載入中...";
+  memoryList.appendChild(loading);
+  try {
+    const res = await fetch(WORKER_BASE + "/memories?user_id=" + encodeURIComponent(userId));
+    const data = await res.json();
+    memoryList.replaceChildren();
+    const list = data.memories || [];
+    if (!list.length) {
+      const empty = document.createElement("div");
+      empty.textContent = "還沒有記憶，多聊幾句我就會記住你。";
+      memoryList.appendChild(empty); return;
+    }
+    list.forEach(m => {
+      const row = document.createElement("div"); row.className = "mem-row";
+      const txt = document.createElement("span"); txt.textContent = m.text;
+      const del = document.createElement("button"); del.textContent = "刪除";
+      del.addEventListener("click", async () => {
+        await fetch(WORKER_BASE + "/memories?user_id=" + encodeURIComponent(userId) + "&id=" + encodeURIComponent(m.id), { method: "DELETE" });
+        loadMemories();
+      });
+      row.append(txt, del); memoryList.appendChild(row);
+    });
+  } catch (e) {
+    memoryList.replaceChildren();
+    const err = document.createElement("div"); err.textContent = "載入記憶失敗";
+    memoryList.appendChild(err);
+  }
+}
 
-        function toggleVoice() {
-            voiceOpen = !voiceOpen;
-            event.target.innerText = voiceOpen ? "語音朗讀：開" : "語音朗讀：關";
-        }
+function calcLength() { countText.textContent = inputField.value.length + " / " + MAX_INPUT_LENGTH; }
 
-        function fillWord(txt) {
-            inputField.value = txt;
-            calcLength();
-        }
+document.querySelectorAll(".fixed-mode button").forEach(b =>
+  b.addEventListener("click", () => setMode(b.dataset.mode)));
+document.querySelectorAll(".quick-word button").forEach(b =>
+  b.addEventListener("click", () => { inputField.value = b.dataset.word; calcLength(); inputField.focus(); }));
+sendBtn.addEventListener("click", getReply);
+inputField.addEventListener("keydown", e => { if (e.key === "Enter") getReply(); });
+inputField.addEventListener("input", calcLength);
+document.getElementById("clearChatBtn").addEventListener("click", () => {
+  if (!confirm("確定清空對話記錄？（長期記憶不會被清）")) return;
+  chatHistory = []; localStorage.removeItem("chatHistory");
+  chatBox.replaceChildren(); addBubble("assistant", WELCOME[currentMode], getTimeStr());
+});
+document.getElementById("voiceBtn").addEventListener("click", e => {
+  voiceOpen = !voiceOpen;
+  e.currentTarget.textContent = voiceOpen ? "語音朗讀：開" : "語音朗讀：關";
+});
+document.getElementById("memoryBtn").addEventListener("click", () => {
+  const show = memoryPanel.style.display !== "block";
+  memoryPanel.style.display = show ? "block" : "none";
+  if (show) loadMemories();
+});
+document.getElementById("clearMemoryBtn").addEventListener("click", async () => {
+  if (!confirm("確定清空全部長期記憶？AI 將忘記關於你的所有事。")) return;
+  try {
+    await fetch(WORKER_BASE + "/", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"clear", user_id:userId}) });
+    alert("記憶已清空");
+    if (memoryPanel.style.display === "block") loadMemories();
+  } catch (e) { alert("清空失敗"); }
+});
 
-        function calcLength() {
-            const len = inputField.value.length;
-            countText.innerText = `${len} / ${MAX_INPUT_LENGTH}`;
-        }
-
-        function renderHistory() {
-            chatBox.innerHTML = "";
-            chatHistory.forEach(item => {
-                const time = item.time || "";
-                if (item.role === "user") {
-                    chatBox.innerHTML += `
-                        <div class="msg-user">
-                            ${item.content}
-                            <span class="msg-time">${time}</span>
-                        </div>`;
-                } else {
-                    chatBox.innerHTML += `
-                        <div class="msg-ai" onclick="copyMsg(this)">
-                            ${item.content}
-                            <span class="msg-time">${time}</span>
-                        </div>`;
-                }
-            })
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
-
-        function setMode(mode) {
-            currentMode = mode;
-            localStorage.setItem("lastMode", mode);
-            chatHistory = [];
-            localStorage.removeItem("chatHistory");
-
-            // 按钮选中高亮
-            document.querySelectorAll('.fixed-mode button').forEach(btn => {
-                btn.classList.remove('active-btn');
-            });
-            if(mode === 'hamburger') document.getElementById('hamburger-btn').classList.add('active-btn');
-            if(mode === 'fries') document.getElementById('fries-btn').classList.add('active-btn');
-            if(mode === 'cone') document.getElementById('cone-btn').classList.add('active-btn');
-
-            let welcome = "";
-            switch (mode) {
-                case "hamburger":
-                    welcome = "我是漢堡，想和我聊什麼";
-                    break;
-                case "fries":
-                    welcome = "我是薯條，隨時陪伴您交流。";
-                    break;
-                case "cone":
-                    welcome = "我是甜筒，很高興與您相識😊";
-                    break;
-            }
-            chatBox.innerHTML = `<div class="msg-ai" onclick="copyMsg(this)">${welcome}<span class="msg-time">${getTimeStr()}</span></div>`;
-        }
-
-        function clearChat() {
-            if (!confirm("確定清空所有對話記錄？")) return;
-            chatHistory = [];
-            localStorage.removeItem("chatHistory");
-            setMode(currentMode);
-        }
-
-        function copyMsg(el) {
-            const text = el.innerText.replace(/\d{2}:\d{2}$/, '').trim();
-            navigator.clipboard.writeText(text).then(() => {
-                copyTip.style.display = "block";
-                setTimeout(() => copyTip.style.display = "none", 1200);
-            }).catch(() => alert("複製失敗"));
-
-            if (voiceOpen && window.speechSynthesis) {
-                speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(text);
-                utter.lang = "zh-CN";
-                utter.rate = 1;
-                speechSynthesis.speak(utter);
-            }
-        }
-
-        async function typeWriter(box, text) {
-            box.innerHTML = "";
-            for (let i = 0; i < text.length; i++) {
-                box.innerHTML += text[i];
-                chatBox.scrollTop = chatBox.scrollHeight;
-                await new Promise(res => setTimeout(res, TYPE_SPEED));
-            }
-        }
-
-        async function getReply() {
-            if (!navigator.onLine) {
-                alert("網絡離線，無法發送消息");
-                return;
-            }
-            let input = inputField.value.trim();
-            if (input.length > MAX_INPUT_LENGTH) {
-                alert(`消息最大 ${MAX_INPUT_LENGTH} 字`);
-                return;
-            }
-            if (!input) return;
-
-            sendBtn.disabled = true;
-            inputField.disabled = true;
-
-            if (chatHistory.length > MAX_HISTORY) {
-                chatHistory = chatHistory.slice(-MAX_HISTORY);
-            }
-
-            const nowTime = getTimeStr();
-            chatBox.innerHTML += `
-                <div class="msg-user">
-                    ${input}
-                    <span class="msg-time">${nowTime}</span>
-                </div>`;
-            const loadingDom = document.createElement("div");
-            loadingDom.className = "loading";
-            loadingDom.innerText = "AI 思考中...";
-            chatBox.appendChild(loadingDom);
-            inputField.value = "";
-            calcLength();
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            try {
-                let postData = { message: input, history: chatHistory };
-                const res = await fetch(workerUrl + currentMode, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(postData)
-                });
-                const data = await res.json();
-                chatBox.removeChild(loadingDom);
-
-                if (data.reply) {
-                    const aiBox = document.createElement("div");
-                    aiBox.className = "msg-ai";
-                    aiBox.onclick = function () { copyMsg(this); };
-                    chatBox.appendChild(aiBox);
-                    await typeWriter(aiBox, data.reply);
-                    aiBox.innerHTML += `<span class="msg-time">${nowTime}</span>`;
-
-                    chatHistory.push({ role: "user", content: input, time: nowTime });
-                    chatHistory.push({ role: "assistant", content: data.reply, time: nowTime });
-                    localStorage.setItem("chatHistory", JSON.stringify(chatHistory));
-
-                    document.title = "✨ 收到新回覆";
-                    setTimeout(() => document.title = "Rene 專屬AI管家", 2000);
-                } else if (data.error) {
-                    chatBox.innerHTML += `<div class="error-msg">錯誤：${data.error}</div>`;
-                }
-            } catch (e) {
-                chatBox.removeChild(loadingDom);
-                chatBox.innerHTML += `<div class="error-msg">連接接口失敗</div>`;
-            }
-
-            sendBtn.disabled = false;
-            inputField.disabled = false;
-            inputField.focus();
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
-    </script>
+window.addEventListener("load", () => {
+  try { chatHistory = JSON.parse(localStorage.getItem("chatHistory") || "[]"); } catch { chatHistory = []; }
+  renderHistory();
+  setMode(localStorage.getItem("lastMode") || "hamburger", chatHistory.length === 0);
+  if (!navigator.onLine) addError("⚠️ 網絡離線，暫無法使用");
+  window.addEventListener("offline", () => addError("⚠️ 網絡離線，暫無法使用"));
+});
+</script>
 </body>
 </html>
