@@ -83,16 +83,17 @@ const countText = document.getElementById("countText");
 
 // user_id：首次生成 UUID 存 localStorage，之后固定不变。
 // 以后接会员登录时，把 getUserId() 改成返回会员 ID 即可，记忆自动按会员分开。
-function getUserId() {
-  let id = localStorage.getItem("aiUserId");
-  if (!id) {
-    id = (crypto.randomUUID ? crypto.randomUUID()
-      : "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
-    localStorage.setItem("aiUserId", id);
+// 身份按名字：用戶說「我是晴晴」就切換到晴晴的記憶，換手機說同一句也找回。
+let userName = localStorage.getItem("aiUserName") || "";
+function getUserId() { return userName ? "name:" + userName : "guest"; }
+function detectName(text) {
+  const m = text.match(/^(?:我叫|我是|我係)\s*([\u4e00-\u9fffA-Za-z0-9_]{1,12})\s*[。！!，,]?$/);
+  if (m && m[1] !== userName) {
+    userName = m[1];
+    localStorage.setItem("aiUserName", userName);
+    chatHistory = []; localStorage.removeItem("chatHistory");
   }
-  return id;
 }
-const userId = getUserId();
 
 let currentMode = "hamburger", chatHistory = [], voiceOpen = true;
 const WELCOME = { hamburger: "我是漢堡，想和我聊什麼", fries: "我是薯條，隨時陪伴您交流。", cone: "我是甜筒，很高興與您相識😊" };
@@ -161,6 +162,7 @@ async function typeWriter(bodyEl, text) {
 async function getReply() {
   if (!navigator.onLine) { alert("網絡離線，無法發送消息"); return; }
   const input = inputField.value.trim();
+  detectName(input);
   if (!input) return;
   if (input.length > MAX_INPUT_LENGTH) { alert("消息最大 " + MAX_INPUT_LENGTH + " 字"); return; }
   sendBtn.disabled = true; inputField.disabled = true;
@@ -174,7 +176,7 @@ async function getReply() {
     const res = await fetch(WORKER_BASE + "/?mode=" + encodeURIComponent(currentMode==="cone"?"custom":currentMode), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: input, history: chatHistory.slice(-MAX_HISTORY), user_id: userId, mode: currentMode }),
+      body: JSON.stringify({ message: input, history: chatHistory.slice(-MAX_HISTORY), user_id: getUserId(), mode: currentMode }),
     });
     const data = await res.json();
     loading.remove();
@@ -208,7 +210,7 @@ async function loadMemories() {
   const loading = document.createElement("div"); loading.textContent = "載入中...";
   memoryList.appendChild(loading);
   try {
-    const res = await fetch(WORKER_BASE + "/memories?user_id=" + encodeURIComponent(userId));
+    const res = await fetch(WORKER_BASE + "/memories?user_id=" + encodeURIComponent(getUserId()));
     const data = await res.json();
     memoryList.replaceChildren();
     const list = data.memories || [];
@@ -222,7 +224,7 @@ async function loadMemories() {
       const txt = document.createElement("span"); txt.textContent = m.text;
       const del = document.createElement("button"); del.textContent = "刪除";
       del.addEventListener("click", async () => {
-        await fetch(WORKER_BASE + "/memories?user_id=" + encodeURIComponent(userId) + "&id=" + encodeURIComponent(m.id), { method: "DELETE" });
+        await fetch(WORKER_BASE + "/memories?user_id=" + encodeURIComponent(getUserId()) + "&id=" + encodeURIComponent(m.id), { method: "DELETE" });
         loadMemories();
       });
       row.append(txt, del); memoryList.appendChild(row);
@@ -260,7 +262,7 @@ document.getElementById("memoryBtn").addEventListener("click", () => {
 document.getElementById("clearMemoryBtn").addEventListener("click", async () => {
   if (!confirm("確定清空全部長期記憶？AI 將忘記關於你的所有事。")) return;
   try {
-    await fetch(WORKER_BASE + "/", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"clear", user_id:userId}) });
+    await fetch(WORKER_BASE + "/", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"clear", user_id:getUserId()}) });
     alert("記憶已清空");
     if (memoryPanel.style.display === "block") loadMemories();
   } catch (e) { alert("清空失敗"); }
