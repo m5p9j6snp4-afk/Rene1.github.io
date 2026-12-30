@@ -84,13 +84,13 @@ const countText = document.getElementById("countText");
 // user_id：首次生成 UUID 存 localStorage，之后固定不变。
 // 以后接会员登录时，把 getUserId() 改成返回会员 ID 即可，记忆自动按会员分开。
 // 身份按名字：用戶說「我是晴晴」就切換到晴晴的記憶，換手機說同一句也找回。
-let userName = localStorage.getItem("aiUserName") || "";
+let userName = ""; localStorage.removeItem("aiUserName");
 function getUserId() { return userName ? "name:" + userName : "guest"; }
 function detectName(text) {
   const m = text.match(/^(?:我叫|我是|我係)\s*([\u4e00-\u9fffA-Za-z0-9_]{1,12})\s*[。！!，,]?$/);
   if (m && m[1] !== userName) {
     userName = m[1];
-    localStorage.setItem("aiUserName", userName);
+    /* 名字只限本次開啟，重新打開要再報名 */
     chatHistory = []; localStorage.removeItem("chatHistory");
   }
 }
