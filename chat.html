@@ -269,7 +269,7 @@ document.getElementById("clearMemoryBtn").addEventListener("click", async () => 
 });
 
 window.addEventListener("load", () => {
-  try { chatHistory = JSON.parse(localStorage.getItem("chatHistory") || "[]"); } catch { chatHistory = []; }
+  chatHistory = []; localStorage.removeItem("chatHistory"); localStorage.removeItem("aiUserId");
   renderHistory();
   setMode(localStorage.getItem("lastMode") || "hamburger", chatHistory.length === 0);
   if (!navigator.onLine) addError("⚠️ 網絡離線，暫無法使用");
